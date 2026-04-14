@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BILMIX LEAGUE - LIVE</title>
+<title>BILMIX - Live Standings</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -16,7 +16,7 @@
     --muted: #6b7280;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; padding-bottom: 50px; }
+  body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; padding-bottom: 5rem; }
   
   header {
     padding: 2rem;
@@ -25,53 +25,60 @@
     justify-content: space-between;
     align-items: center;
   }
-  header h1 { font-family: 'Bebas Neue'; font-size: 42px; color: var(--accent); cursor: pointer; }
+  header h1 { font-family: 'Bebas Neue'; font-size: 42px; color: var(--accent); letter-spacing: 2px; }
+
+  .admin-lock-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.3s;
+  }
+  .admin-lock-btn:hover { color: var(--accent); border-color: var(--accent); }
 
   .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
 
-  /* Таблица лидеров */
+  /* Leaderboard */
   .leaderboard {
     background: var(--card);
     border-radius: 16px;
-    padding: 20px;
+    padding: 24px;
     margin-bottom: 40px;
     border: 1px solid var(--border);
   }
-  .leaderboard h2 { font-family: 'Bebas Neue'; font-size: 32px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+  .leaderboard h2 { font-family: 'Bebas Neue'; font-size: 32px; margin-bottom: 20px; color: #fff; }
   
   table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; color: var(--muted); font-size: 12px; padding: 10px; text-transform: uppercase; }
-  td { padding: 15px 10px; border-top: 1px solid var(--border); }
+  th { text-align: left; color: var(--muted); font-size: 12px; padding: 12px; text-transform: uppercase; }
+  td { padding: 18px 12px; border-top: 1px solid var(--border); }
   
-  .pos { font-family: 'Bebas Neue'; font-size: 24px; width: 50px; }
-  .pos-1 { color: #ffd700; } /* Золото */
-  .pos-2 { color: #c0c0c0; } /* Серебро */
-  .pos-3 { color: #cd7f32; } /* Бронза */
+  .pos { font-family: 'Bebas Neue'; font-size: 26px; width: 60px; }
+  .pos-1 { color: #ffd700; text-shadow: 0 0 10px rgba(255,215,0,0.3); }
+  .pos-2 { color: #c0c0c0; }
+  .pos-3 { color: #cd7f32; }
 
-  .team-name { font-weight: 600; font-size: 18px; }
+  .pts-display { font-weight: bold; color: var(--accent); font-size: 18px; }
   .pts-input {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--accent);
-    padding: 5px 10px;
-    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 5px;
+    border-radius: 4px;
     width: 60px;
-    font-weight: bold;
     text-align: center;
+    display: none; /* Hidden for students */
   }
 
-  /* Сетка составов */
-  .teams-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
-  }
+  /* Member Cards */
+  .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
   .member-card {
     background: var(--card);
     border-radius: 12px;
     padding: 20px;
-    border-top: 4px solid var(--clr);
-    position: relative;
+    border-left: 4px solid var(--clr);
   }
   .member-card h3 { font-family: 'Bebas Neue'; font-size: 20px; margin-bottom: 12px; }
   .player-list { list-style: none; font-size: 14px; }
@@ -80,48 +87,50 @@
     border-bottom: 1px solid rgba(255,255,255,0.03); 
     display: flex; 
     justify-content: space-between;
+    align-items: center;
   }
 
-  /* Админ-кнопка */
-  .admin-only { display: none; }
-  .edit-mode .admin-only { display: inline-block; }
-  .settings-btn { opacity: 0.1; cursor: pointer; transition: 0.3s; }
-  .settings-btn:hover { opacity: 1; }
+  .del-btn { color: #ff4d4d; cursor: pointer; display: none; margin-left: 10px; font-weight: bold; }
+  .add-form { margin-top: 15px; display: none; gap: 5px; }
+  .add-form input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 6px; border-radius: 4px; font-size: 12px; }
+  .add-form button { background: var(--accent); border: none; padding: 0 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
 
-  .add-player-form { margin-top: 10px; display: flex; gap: 5px; }
-  .add-player-form input { 
-    flex: 1; background: var(--surface); border: 1px solid var(--border); 
-    color: white; padding: 5px; border-radius: 4px; font-size: 12px;
-  }
+  /* Admin Active State */
+  body.admin-mode .pts-input, 
+  body.admin-mode .del-btn, 
+  body.admin-mode .add-form { display: flex !important; }
+  body.admin-mode .pts-display { display: none; }
 </style>
 </head>
-<body id="body">
+<body id="page-body">
 
 <header>
-  <h1 onclick="toggleAdmin()">⚽ BILMIX RESULTS <span class="settings-btn" style="font-size: 14px;">⚙️</span></h1>
+  <h1>⚽ BILMIX LIVE</h1>
+  <button class="admin-lock-btn" id="lock-btn" onclick="checkAdmin()">ADMIN LOGIN</button>
 </header>
 
 <div class="container">
   <section class="leaderboard">
-    <h2>🏆 ТУРНИРНАЯ ТАБЛИЦА</h2>
+    <h2>🏆 STANDINGS</h2>
     <table>
       <thead>
         <tr>
-          <th>Место</th>
-          <th>Команда</th>
-          <th>Очки</th>
+          <th>RANK</th>
+          <th>TEAM</th>
+          <th>POINTS</th>
         </tr>
       </thead>
       <tbody id="standings-body"></tbody>
     </table>
   </section>
 
-  <h2 style="font-family: 'Bebas Neue'; font-size: 32px; margin-bottom: 20px;">👥 СОСТАВЫ КОМАНД</h2>
+  <h2 style="font-family: 'Bebas Neue'; font-size: 32px; margin-bottom: 20px;">👥 TEAM ROSTERS</h2>
   <div class="teams-grid" id="teams-grid"></div>
 </div>
 
 <script>
 const COLORS = ['#c9ff3b','#3b8fff','#ff6b35','#ff3bac','#3bffe0','#ffcc3b','#a855f7','#ff4d4d'];
+const ADMIN_PASS = "713"; // Change this to whatever you want
 
 let teams = [
   { id: 0, name: "ILYAS MATH AGAY", color: COLORS[0], points: 0, players: ["erzat abi", "ABZAL 9 A", "NURARYS 10 B", "ABILMANSUR 8B", "GHANI 8B", "SULTANBI 10 A", "ERMAKHAN 8B"] },
@@ -134,26 +143,34 @@ let teams = [
   { id: 7, name: "DANIYAR WALTER WHITE AG", color: COLORS[7], points: 0, players: ["ERASYL ABI", "BEKZHAN 10 B", "SULTANALI 8A", "NURSULTAN O 10 A", "ALIKHAN T 8B", "ZHOMART 8B", "ARNUR 10A"] }
 ];
 
-function toggleAdmin() {
-  document.getElementById('body').classList.toggle('edit-mode');
+function checkAdmin() {
+  const pass = prompt("Enter Admin Password:");
+  if (pass === ADMIN_PASS) {
+    document.getElementById('page-body').classList.toggle('admin-mode');
+    document.getElementById('lock-btn').innerText = 
+      document.getElementById('page-body').classList.contains('admin-mode') ? "EXIT ADMIN" : "ADMIN LOGIN";
+  } else {
+    alert("Incorrect Password!");
+  }
 }
 
-function renderAll() {
-  // 1. Рендер таблицы (с сортировкой по очкам)
+function render() {
+  // Sort teams by points
   const sorted = [...teams].sort((a, b) => b.points - a.points);
+  
+  // Render Leaderboard
   document.getElementById('standings-body').innerHTML = sorted.map((t, i) => `
     <tr>
       <td class="pos pos-${i+1}">#${i+1}</td>
-      <td class="team-name">${t.name}</td>
+      <td style="font-weight:600; font-size:18px">${t.name}</td>
       <td>
-        <input type="number" class="pts-input" value="${t.points}" 
-               onchange="updatePoints(${t.id}, this.value)" 
-               ${document.getElementById('body').classList.contains('edit-mode') ? '' : 'disabled'}>
+        <span class="pts-display">${t.points} PTS</span>
+        <input type="number" class="pts-input" value="${t.points}" onchange="updatePts(${t.id}, this.value)">
       </td>
     </tr>
   `).join('');
 
-  // 2. Рендер карточек команд
+  // Render Rosters
   document.getElementById('teams-grid').innerHTML = teams.map((t, ti) => `
     <div class="member-card" style="--clr: ${t.color}">
       <h3>${t.name}</h3>
@@ -161,41 +178,37 @@ function renderAll() {
         ${t.players.map((p, pi) => `
           <li>
             ${p} 
-            <span class="admin-only" style="color:red; cursor:pointer" onclick="removePlayer(${ti}, ${pi})">×</span>
+            <span class="del-btn" onclick="removePlayer(${ti}, ${pi})">×</span>
           </li>
         `).join('')}
       </ul>
-      <div class="admin-only">
-        <div class="add-player-form">
-          <input type="text" id="add-${ti}" placeholder="Новый игрок...">
-          <button onclick="addPlayer(${ti})" style="background:var(--accent); border:none; border-radius:4px; padding:0 5px; cursor:pointer">+</button>
-        </div>
+      <div class="add-form">
+        <input type="text" id="in-${ti}" placeholder="Add player...">
+        <button onclick="addPlayer(${ti})">+</button>
       </div>
     </div>
   `).join('');
 }
 
-function updatePoints(id, val) {
-  const team = teams.find(t => t.id === id);
-  team.points = parseInt(val) || 0;
-  renderAll();
+function updatePts(id, val) {
+  teams.find(t => t.id === id).points = parseInt(val) || 0;
+  render();
 }
 
 function addPlayer(ti) {
-  const inp = document.getElementById('add-' + ti);
-  if (inp.value.trim()) {
-    teams[ti].players.push(inp.value.trim());
-    renderAll();
+  const val = document.getElementById('in-' + ti).value;
+  if (val) {
+    teams[ti].players.push(val);
+    render();
   }
 }
 
 function removePlayer(ti, pi) {
   teams[ti].players.splice(pi, 1);
-  renderAll();
+  render();
 }
 
-// Первоначальный запуск
-renderAll();
+render();
 </script>
 </body>
 </html>
