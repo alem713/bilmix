@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BILMIX - Tournament</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #12151c;
+    --card: #181c26;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c9ff3b;
+    --text: #f0f2f5;
+    --muted: #6b7280;
+    --danger: #ff4d4d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+  .main { padding: 1.5rem 2rem; }
+  
+  #view-setup, #view-tournament { display: none; }
+  .active-view { display: block !important; }
+
+  /* Standings Table */
+  .standings-container {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+  th { text-align: left; color: var(--muted); font-size: 12px; text-transform: uppercase; padding: 10px; }
+  td { padding: 15px 10px; border-top: 1px solid var(--border); }
+  .rank { font-family: 'Bebas Neue'; font-size: 24px; color: var(--accent); width: 60px; }
+  
+  .draw-btn {
+    padding: 16px 32px;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    cursor: pointer;
+    color: #000;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .teams-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .mini-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 15px;
+    border-top: 4px solid var(--clr);
+  }
+  .mini-card h4 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; margin-bottom: 10px; color: var(--accent); }
+  .mini-list { font-size: 14px; color: var(--text); list-style: none; line-height: 1.6; }
+  .mini-list li { border-bottom: 1px solid var(--border); padding: 4px 0; }
+
+  /* Setup Styles */
+  .setup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+  .team-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
+  .add-row { display: flex; gap: 5px; margin: 10px 0; }
+  .add-row input { flex: 1; background: var(--surface); border: 1px solid var(--border); padding: 8px; color: #fff; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚽ BILMIX ЖЕРЕБЬЁВКА</h1>
+  <button class="back-btn" id="edit-btn" style="display:none; background:none; border:1px solid var(--muted); color:white; padding:5px 15px; cursor:pointer; border-radius:5px" onclick="switchView('setup')">EDIT TEAMS</button>
+</header>
+
+<div class="main">
+  <div id="view-setup" class="active-view">
+    <div class="setup-grid" id="setup-grid"></div>
+    <button class="draw-btn" onclick="startTournament()">ПОКАЗАТЬ РЕЗУЛЬТАТ</button>
+  </div>
+
+  <div id="view-tournament">
+    <div class="standings-container">
+      <h2 style="font-family: 'Bebas Neue'; font-size: 32px;">🏆 ТУРНИРНАЯ ТАБЛИЦА</h2>
+      <table id="standings-table">
+        <thead>
+          <tr>
+            <th>МЕСТО</th>
+            <th>КОМАНДА</th>
+            <th>ОЧКИ</th>
+          </tr>
+        </thead>
+        <tbody id="standings-body"></tbody>
+      </table>
+    </div>
+
+    <h2 style="font-family: 'Bebas Neue'; font-size: 32px; margin-bottom: 20px;">👥 СОСТАВЫ КОМАНД</h2>
+    <div id="members-grid" class="teams-mini-grid"></div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#c9ff3b','#3b8fff','#ff6b35','#ff3bac','#3bffe0','#ffcc3b','#a855f7','#ff4d4d'];
+
+// PRE-FILLED DATA FROM YOUR IMAGE
+let teams = [
+  { id: 0, name: "ILYAS MATH AGAY", color: COLORS[0], points: 0, players: ["erzat abi", "ABZAL 9 A", "NURARYS 10 B", "ABILMANSUR 8B", "GHANI 8B", "SULTANBI 10 A", "ERMAKHAN 8B"] },
+  { id: 1, name: "ERNUR AGAY", color: COLORS[1], points: 0, players: ["nurbek abi", "AKZHIGIT", "ERNUR 10 A", "NURALY 10 A", "ELZHAN 9A", "ERBOLAT 9A", "ADIL 8 A"] },
+  { id: 2, name: "ARZU AGAY", color: COLORS[2], points: 0, players: ["ALMAT ABI", "BATYRKHAN 10 B", "ELZHAN 8A", "SHYNGYS 10 A", "BAKDAULET 9B", "ADILZHAN 9 B", "AIDMUKHAMED 9A"] },
+  { id: 3, name: "DANIYAR FOOTBALL AGAY", color: COLORS[3], points: 0, players: ["RINAT ABI", "BIBARYS 9 A", "ORAZALY 9 A", "ORYNBASAROV A 10 B", "NURALY E 8 A", "OLZHAS 10B", "BEKZAT 9 A"] },
+  { id: 4, name: "NURALY AGAY", color: COLORS[4], points: 0, players: ["BIRZHAN ABI", "MAKSAT 9 B", "ALIKHAN 8B", "BEKZAT 8 B", "ERASYL 8A", "ALISHER 10A", "BEKARYS 9A"] },
+  { id: 5, name: "ILYAS INFO AGAY", color: COLORS[5], points: 0, players: ["AIDAR ABI", "ERSULTAN 10B", "ARNUR 9 B", "ALDIYAR 9 B", "BEKBOLAT 9B", "MANSUR 9B", "ALIKHAN TALANTULY 8A"] },
+  { id: 6, name: "BEKZAT AGAY", color: COLORS[6], points: 0, players: ["NURBOLAT ABI", "ERZHAN 10 A", "ALIKHAN E 10 B", "ERALY 8B", "ALIKHAN M 8A", "BEKBOLAT 10 B", "NURMUKHAMED 8A"] },
+  { id: 7, name: "DANIYAR WALTER WHITE AG", color: COLORS[7], points: 0, players: ["ERASYL ABI", "BEKZHAN 10 B", "SULTANALI 8A", "NURSULTAN O 10 A", "ALIKHAN T 8B", "ZHOMART 8B", "ARNUR 10A"] }
+];
+
+function switchView(view) {
+  document.getElementById('view-setup').classList.remove('active-view');
+  document.getElementById('view-tournament').classList.remove('active-view');
+  document.getElementById('view-' + view).classList.add('active-view');
+  document.getElementById('edit-btn').style.display = (view === 'tournament') ? 'block' : 'none';
+}
+
+function renderSetup() {
+  const grid = document.getElementById('setup-grid');
+  grid.innerHTML = teams.map((t, ti) => `
+    <div class="team-card">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px">
+        <div style="width:4px; height:24px; background:${t.color}"></div>
+        <input style="background:transparent; border:none; color:white; font-family:'Bebas Neue'; font-size:18px; width:100%" 
+               value="${t.name}" oninput="teams[${ti}].name=this.value" />
+      </div>
+      <div class="add-row">
+        <input type="text" id="pi-${ti}" placeholder="Имя игрока..." onkeydown="if(event.key==='Enter')addPlayer(${ti})">
+        <button onclick="addPlayer(${ti})" style="background:var(--accent); border:none; padding:0 8px; border-radius:4px; cursor:pointer">+</button>
+      </div>
+      <div id="players-${ti}" style="font-size:12px; color:var(--muted)">
+        ${t.players.map((p, pi) => `<div style="display:flex; justify-content:space-between; padding:2px 0">${p} <span onclick="removePlayer(${ti},${pi})" style="cursor:pointer; color:red">×</span></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function addPlayer(ti) {
+  const inp = document.getElementById('pi-' + ti);
+  if (!inp.value.trim()) return;
+  teams[ti].players.push(inp.value.trim());
+  renderSetup();
+}
+
+function removePlayer(ti, pi) {
+  teams[ti].players.splice(pi, 1);
+  renderSetup();
+}
+
+function startTournament() {
+  switchView('tournament');
+  renderStandings();
+  renderMembers();
+}
+
+function renderStandings() {
+  const body = document.getElementById('standings-body');
+  const sortedTeams = [...teams].sort((a, b) => b.points - a.points);
+  
+  body.innerHTML = sortedTeams.map((t, i) => `
+    <tr>
+      <td class="rank">#${i + 1}</td>
+      <td><strong style="font-size:18px">${t.name}</strong></td>
+      <td><input type="number" value="${t.points}" 
+           style="width:60px; background:var(--surface); border:1px solid var(--border); color:white; padding:8px; border-radius:4px"
+           onchange="updatePoints(${t.id}, this.value)"></td>
+    </tr>
+  `).join('');
+}
+
+function updatePoints(id, val) {
+  const team = teams.find(t => t.id === id);
+  team.points = parseInt(val) || 0;
+  renderStandings();
+}
+
+function renderMembers() {
+  const grid = document.getElementById('members-grid');
+  grid.innerHTML = teams.map(t => `
+    <div class="mini-card" style="--clr: ${t.color}">
+      <h4>${t.name}</h4>
+      <ul class="mini-list">
+        ${t.players.map(p => `<li>${p}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+renderSetup();
+</script>
+</body>
+</html>
